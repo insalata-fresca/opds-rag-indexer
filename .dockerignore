@@ -1,0 +1,12 @@
+**/bin
+**/obj
+.git
+.gitignore
+*.md
+!src/**/README.md
+config.env
+*.env
+!config.env.example
+models/
+*.onnx
+test/

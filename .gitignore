@@ -1,0 +1,23 @@
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Test results
+[Tt]est[Rr]esult*/
+*.trx
+
+# Local env / secrets — never commit
+config.env
+*.env
+!config.env.example
+
+# ONNX model artifacts (fetched at build/deploy time, not committed)
+models/
+*.onnx
+
+# OS cruft
+.DS_Store
+Thumbs.db

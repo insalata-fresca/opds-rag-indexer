@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>OpdsRag.Opds</RootNamespace>
+    <AssemblyName>OpdsRag.Opds</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- xhtml -> text: real EPUB content xhtml carries named HTML entities
+         (&nbsp; etc.) and, in EPUB2, unclosed void tags, both of which make the
+         BCL System.Xml.Linq parser throw. HtmlAgilityPack tolerates real-world
+         HTML. The STRUCTURAL EPUB/OPDS XML (container/OPF/nav/ncx, Atom feeds)
+         stays on the BCL parser (spec-well-formed). This is the only added dep. -->
+    <PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
+  </ItemGroup>
+
+</Project>

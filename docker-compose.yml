@@ -1,0 +1,55 @@
+# docker-compose.yml — opds-rag-indexer + Postgres (pgvector).
+#
+# Quickstart:
+#   1. cp config.env.example config.env   # then set OPDS_URL (+ auth if needed)
+#   2. docker compose up --build
+#   3. semantic search over the indexed books:
+#        curl "http://localhost:8009/search?q=your+query"          # FTS (bearer-gated if a token is set)
+#      or call the MCP tools search_index / semantic_search at http://localhost:8009/mcp
+#
+# The ONNX embedding model (all-MiniLM-L6-v2, 384-dim) is fetched from HuggingFace
+# at image BUILD time and baked into the image (see Containerfile) — nothing is
+# downloaded at runtime and no content ever leaves the host.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: opds_rag
+      POSTGRES_USER: indexer
+      POSTGRES_PASSWORD: ${INDEXER_DB_PASSWORD:-indexer}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Applies db/schema.sql on first init (the service also self-provisions it).
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/00-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U indexer -d opds_rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  indexer:
+    build:
+      context: .
+      dockerfile: Containerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - config.env
+    environment:
+      # Map the neutral OPDS_* names onto the vars the scanner reads (it accepts
+      # either form; the DB host is fixed to the compose service name here).
+      INDEXER_OPDS_URL: ${OPDS_URL:-http://localhost/opds}
+      INDEXER_OPDS_SOURCE: ${OPDS_SOURCE:-books}
+      INDEXER_OPDS_USER: ${OPDS_USER:-}
+      INDEXER_OPDS_PASSWORD: ${OPDS_PASSWORD:-}
+      INDEXER_DB_HOST: postgres
+      INDEXER_DB_NAME: opds_rag
+      INDEXER_DB_USER: indexer
+      INDEXER_DB_PASSWORD: ${INDEXER_DB_PASSWORD:-indexer}
+    ports:
+      - "8009:8009"
+
+volumes:
+  pgdata:
