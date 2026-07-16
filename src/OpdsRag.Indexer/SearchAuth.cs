@@ -18,10 +18,9 @@ using Microsoft.AspNetCore.Http;
 namespace OpdsRag.Indexer;
 
 /// <summary>
-/// Pure, unit-testable Bearer-token check for <c>GET /search</c>. Mirrors the
-/// legacy-bearer half of <c>Bridge.Mcp.Auth.BridgeAuthMiddleware</c>
-/// (constant-time compare via <see cref="CryptographicOperations.FixedTimeEquals"/>),
-/// scoped down to the indexer's single static token (no JWT here).
+/// Pure, unit-testable Bearer-token check for <c>GET /search</c>: a
+/// constant-time compare (<see cref="CryptographicOperations.FixedTimeEquals"/>)
+/// against the indexer's single optional static token from config.
 /// </summary>
 internal static class SearchAuth
 {
