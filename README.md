@@ -105,4 +105,4 @@ dotnet test  -c Release      # DB-gated integration tests skip unless INDEXER_DB
 
 ## License
 
-[Apache-2.0](LICENSE).
+[MIT](LICENSE).
